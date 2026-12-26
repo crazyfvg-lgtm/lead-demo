@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>No lead gets lost: demo for a small service company</title>
+<meta name="description" content="Send a test request as a customer and watch what the owner gets: a lead card, an instant reply, reminders and a weekly summary.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312488c'/%3E%3Cpath d='M9 17l5 5 10-12' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#13222d;--soft:#4c5f6d;--line:#cbd6dd;--bg:#e6edf1;--panel:#fff;--blue:#12488c;--blue-bg:#e3edf9;--late:#b93d08;--late-bg:#fdebe1;--ok:#17683f;--ok-bg:#e0f2e8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e0852b;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{padding-block:28px 20px}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:4px;margin-bottom:12px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:800}
+.top p{max-width:58ch;margin-top:10px;color:var(--soft);font-size:17px}
+
+.clock{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock small{font-size:14px;color:#c3d1da;flex:1 1 200px}
+.clock .btns{display:flex;flex-wrap:wrap;gap:8px}
+.clock button{background:#2a3e4c;border:0;color:#fff;border-radius:7px;min-height:44px;padding:8px 14px;font-size:15px;font-weight:600}
+.clock button:hover{background:#3a5264}
+.clock button:disabled{opacity:.45;cursor:default}
+
+.tabs{display:none}
+.cols{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
+.who{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.who span{font-weight:400;color:var(--soft)}
+.panel{background:var(--panel);border-radius:12px;overflow:hidden}
+
+/* customer side */
+.brand{background:var(--blue);color:#fff;padding:18px 20px}
+.brand h2{font-size:21px;line-height:1.2;letter-spacing:-.01em}
+.brand p{font-size:15px;color:#d5e3f5;margin-top:4px}
+form,.sms{padding:18px 20px 20px}
+label,legend{display:block;font-weight:600;font-size:15px;margin-bottom:5px;padding:0}
+fieldset{border:0;padding:0;margin:0 0 14px}
+.f{margin-bottom:14px}
+.f input,.f select,.f textarea,.reply textarea,.money input{width:100%;border:1px solid #8496a3;border-radius:7px;padding:10px 12px;background:#fff;min-height:46px}
+textarea{resize:vertical;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{font-weight:500;margin:0;position:relative}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{display:block;border:1px solid #8496a3;border-radius:7px;padding:9px 13px}
+.chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips input:focus-visible+span{outline:3px solid #e0852b;outline-offset:2px}
+.err{color:var(--late);font-size:14px;font-weight:600;margin-top:4px}
+.go{width:100%;background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:52px;font-weight:700;font-size:17px}
+.go:hover{background:#0d3a73}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.skip{padding:10px 4px}
+.src{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.src label{color:var(--soft);font-weight:500}
+.sms h3{font-size:18px}
+.thread{background:#edf2f5;border-radius:10px;padding:12px;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.msg{background:#fff;border-radius:4px 14px 14px 14px;padding:10px 13px;max-width:92%;overflow-wrap:anywhere}
+.msg time{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+.toowner{display:none}
+
+/* owner side */
+.lead{border-radius:12px;background:#fff;border-left:7px solid var(--blue);padding:16px 18px;margin-bottom:12px}
+.lead.late{border-color:var(--late)}
+.lead.done{border-color:var(--ok)}
+.lead.lost{border-color:#8496a3}
+.lhead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.lhead h3{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.lhead p{color:var(--soft);overflow-wrap:anywhere}
+.wait{text-align:right;flex:none}
+.wait b{display:block;font-size:clamp(22px,5vw,30px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.wait span{font-size:13px;color:var(--soft)}
+.late .wait b{color:var(--late)}
+.done .wait b{color:var(--ok)}
+.quote{margin:10px 0 0;overflow-wrap:anywhere}
+.alarm{background:var(--late-bg);color:var(--late);font-weight:600;border-radius:7px;padding:9px 12px;margin-top:12px}
+.next{color:var(--soft);font-size:15px;margin-top:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{border:1px solid #8496a3;background:#fff;border-radius:7px;min-height:44px;padding:8px 14px;font-weight:600}
+.acts button:hover{background:#f0f4f7}
+.acts .main{background:var(--blue);border-color:var(--blue);color:#fff}
+.acts .main:hover{background:#0d3a73}
+.reply,.money{margin-top:14px}
+.money{max-width:260px}
+.log{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line);list-style:none;font-size:15px}
+.log li{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:2px 0}
+.log time{color:var(--soft);font-variant-numeric:tabular-nums}
+.empty{border:2px dashed #9fb0bc;border-radius:12px;padding:22px 20px;margin-bottom:12px}
+.empty b{font-size:18px}
+.empty p{color:var(--soft)}
+
+.week{padding:18px;margin-top:20px}
+.week h2{font-size:21px;letter-spacing:-.01em}
+.week>p{color:var(--soft);font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.nums b{display:block;font-size:29px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.nums span{font-size:14px;line-height:1.35;color:var(--soft);display:block;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:600;text-align:left;color:var(--soft)}
+th,td{padding:7px 0;border-top:1px solid var(--line)}
+th+th,td+td{text-align:right;font-variant-numeric:tabular-nums}
+.todo{margin-top:12px;font-weight:600}
+.todo.bad{color:var(--late)}.todo.good{color:var(--ok)}
+
+.foot{background:#fff;padding:32px 0}
+.foot h2{font-size:24px;letter-spacing:-.02em;margin-bottom:10px}
+.foot ul{margin:0;padding-left:20px;max-width:70ch}
+.foot li{margin:5px 0}
+.foot p{margin-top:14px;color:var(--soft);max-width:70ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:no-preference){.new{animation:in .35s ease-out}@keyframes in{from{transform:translateY(-14px);opacity:0}}}
+@media (max-width:860px){
+ .top{padding-top:20px}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#cdd9e0;border-radius:10px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+ .tabs button{border:0;background:none;border-radius:7px;min-height:46px;font-weight:700}
+ .tabs button[aria-pressed=true]{background:#fff}
+ .tabs i{font-style:normal;background:var(--late);color:#fff;border-radius:10px;padding:1px 8px;font-size:14px;margin-left:6px}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ .cols[data-tab=customer] #owner,.cols[data-tab=owner] #customer{display:none}
+ .toowner{display:block}
+ .nums{grid-template-columns:1fr 1fr}
+ .log li{grid-template-columns:92px 1fr}
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <span class="tag">Demo. The company and its data are made up</span>
+  <h1>No lead gets lost</h1>
+  <p>Send a request the way a customer would. Then see what the owner gets, and what happens when nobody answers. Nothing leaves this page.</p>
+</header>
+
+<main class="wrap">
+  <div class="clock">
+    <b id="now"></b><small id="pace"></small>
+    <div class="btns">
+      <button type="button" id="skip">Nobody answers: skip ahead</button>
+      <button type="button" id="night">Go to 9:40 PM</button>
+      <button type="button" id="reset">Start over</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button type="button" data-tab="customer" aria-pressed="true">Customer</button>
+    <button type="button" data-tab="owner" aria-pressed="false">Owner<i id="badge" hidden></i></button>
+  </div>
+
+  <div class="cols" id="cols" data-tab="customer">
+    <section id="customer" aria-label="What the customer sees">
+      <div class="who">Customer <span>your website, on their phone</span></div>
+      <div class="panel">
+        <div class="brand"><h2>Maple Street Heating &amp; Air</h2><p>Demo company. Open every day, 8 AM to 6 PM</p></div>
+        <form id="form" novalidate>
+          <button type="button" class="link" id="fill" style="margin-top:-8px">Fill in an example for me</button>
+          <fieldset><legend>What do you need help with?</legend>
+            <div class="chips" id="chips"></div></fieldset>
+          <div class="f"><label for="name">Your name</label><input id="name" autocomplete="off" maxlength="60" aria-describedby="e-name"><div class="err" id="e-name" hidden></div></div>
+          <div class="f"><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(555) 555-0142" aria-describedby="e-phone"><div class="err" id="e-phone" hidden></div></div>
+          <div class="f"><label for="note">Anything else? (optional)</label><textarea id="note" rows="2" maxlength="300"></textarea></div>
+          <button class="go">Request a call back</button>
+          <div class="f src"><label for="src">Demo setting: where this customer came from</label>
+            <select id="src"><option>Website</option><option>Google</option><option>Facebook ad</option></select></div>
+        </form>
+        <div class="sms" id="sms" hidden></div>
+      </div>
+    </section>
+
+    <section id="owner" aria-label="What the owner sees">
+      <div class="who">Owner <span>every request, newest first</span></div>
+      <div id="leads"></div>
+      <div class="panel week" id="week"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <h2>What I would set up for your business</h2>
+  <ul>
+    <li>Your form, your services and your opening hours.</li>
+    <li>Lead cards by email or Telegram. Text messages work through an SMS provider, which you pay directly.</li>
+    <li>Reminder times you choose, and a second person who gets the alert if the first one is busy.</li>
+    <li>A weekly summary with the numbers you care about.</li>
+  </ul>
+  <p>This page is a simulation that runs in your browser. It does not send or save what you type. Built by Viktor.</p>
+</div></footer>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+'use strict';
+const CO='Maple Street Heating & Air', OWNER='Mike', BACKUP='Dana', GAP=15, OPEN=480, CLOSE=1080, DAY=1440;
+const KINDS=['No heat','AC not cooling','Strange noise','Yearly tune-up','Something else'];
+const START=3*DAY+14*60+10;                       // Thursday 2:10 PM, minutes from Monday 0:00
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const hm=t=>{const m=t%DAY,h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM')};
+const stamp=t=>DAYS[Math.floor(t/DAY)%7]+' '+hm(t);
+const isOpen=t=>t%DAY>=OPEN&&t%DAY<CLOSE;
+const nextOpen=t=>{const d=Math.floor(t/DAY)*DAY;return t%DAY<OPEN?d+OPEN:d+DAY+OPEN};
+const workMin=(a,b)=>{let n=0;for(let t=a;t<b;t++)if(isOpen(t))n++;return n};
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const usd=n=>'$'+n.toLocaleString('en-US');
+
+// Sample week: [day, minute, source, first answer after N working minutes, result, value]
+const SAMPLE=[[0,545,'Google',6,'booked',320],[0,790,'Facebook ad',11,'lost',0],[0,1250,'Website',9,'booked',540],
+[1,500,'Google',4,'booked',189],[1,875,'Website',22,'lost',0],[1,960,'Facebook ad',8,'booked',260],
+[2,610,'Google',13,'booked',1150],[2,1190,'Facebook ad',5,'lost',0],[3,515,'Website',7,'booked',410]];
+let now,leads,sent,openId;
+
+function reset(){
+  now=START;sent=0;openId=null;
+  leads=SAMPLE.map(([d,m,src,ans,result,value],i)=>({id:'s'+i,sample:true,t:d*DAY+m,src,ans,result,value}));
+  $('form').reset();$('form').hidden=false;$('sms').hidden=true;clearErr();
+  document.querySelector('#chips input').checked=true;
+  tab('customer');render();
+}
+const mine=()=>leads.filter(l=>!l.sample);
+const waiting=()=>mine().filter(l=>l.ans==null&&!l.result);
+const log=(l,text)=>l.log.push([now,text]);
+const say=t=>{$('live').textContent=t};
+
+function autoReply(l){
+  const hi=`Hi ${l.name.split(' ')[0]}, this is ${CO}. We got your request: ${l.kind.toLowerCase()}. `;
+  return isOpen(l.t)?hi+`${OWNER} will call you at ${l.phone} shortly.`
+    :hi+`We are closed right now. ${OWNER} will call you at ${l.phone} after we open at 8:00 AM.`;
+}
+function submit(e){
+  e.preventDefault();clearErr();
+  const name=$('name').value.trim();let d=$('phone').value.replace(/\D/g,'');
+  if(d.length===11&&d[0]==='1')d=d.slice(1);
+  const bad=[];
+  if(!name){err('name','Enter your name.');bad.push('name')}
+  if(d.length!==10){err('phone','Enter a 10-digit US phone number.');bad.push('phone')}
+  if(bad.length){$(bad[0]).focus();return}
+  const l={id:'n'+(++sent),t:now,name,phone:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`,
+    kind:document.querySelector('#chips input:checked').value,note:$('note').value.trim(),src:$('src').value,
+    ans:null,result:null,value:0,stage:0,log:[],msgs:[],fresh:true};
+  l.due=isOpen(now)?now+GAP:nextOpen(now);
+  l.msgs.push([now,autoReply(l)]);
+  log(l,'Request received from '+l.src);log(l,'Automatic reply sent to customer');
+  leads.push(l);openId=l.id;
+  $('form').hidden=true;$('sms').hidden=false;
+  render();say('Request sent. The customer got an automatic reply and the owner got a card.');
+  $('sms').querySelector('h3').focus();
+}
+function err(id,t){const e=$('e-'+id);e.textContent=t;e.hidden=false;$(id).setAttribute('aria-invalid','true')}
+function clearErr(){['name','phone'].forEach(i=>{$('e-'+i).hidden=true;$(i).removeAttribute('aria-invalid')})}
+
+function fire(l){
+  l.stage++;
+  if(l.stage===1){l.due=now+GAP;log(l,'Reminder sent to '+OWNER);say('Reminder sent to '+OWNER)}
+  else{l.due=null;log(l,`Second reminder sent to ${OWNER} and ${BACKUP}`);say('Second reminder sent')}
+}
+const nextDue=()=>waiting().filter(l=>l.due!=null).sort((a,b)=>a.due-b.due)[0];
+function goTo(t){                                  // move the clock, firing reminders in order
+  let hit=false,l;
+  while((l=nextDue())&&l.due<=t){now=l.due;fire(l);hit=true}
+  now=t;return hit;
+}
+function tick(){
+  const l=nextDue();
+  if(document.hidden||!l||!isOpen(now))return paint();
+  goTo(now+1)?render():paint();
+}
+function answer(l,text){
+  if(l.ans==null)l.ans=workMin(l.t,now);
+  l.due=null;l.writing=false;log(l,text);
+}
+function act(id,what){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  if(what==='skip'){const n=nextDue();if(n)goTo(n.due)}
+  if(what==='call')answer(l,OWNER+' called the customer');
+  if(what==='write'){l.writing=true;l.draft=l.draft??`Hi ${l.name.split(' ')[0]}, this is ${OWNER}. I can come tomorrow between 9 and 11 AM. Does that work for you?`}
+  if(what==='cancel')l.writing=l.pricing=false;
+  if(what==='send'){const t=(l.draft||'').trim();if(!t)return;l.msgs.push([now,t]);answer(l,OWNER+' sent a message')}
+  if(what==='book'){l.pricing=true}
+  if(what==='save'){l.value=Math.min(99999,Math.max(0,Math.round(+$('v-'+id).value||0)));l.result='booked';l.pricing=false;log(l,'Job booked'+(l.value?', '+usd(l.value):''))}
+  if(what==='lost'){l.result='lost';l.pricing=false;log(l,'Closed without a job')}
+  render();
+  const f=what==='write'?$('d-'+id):what==='book'?$('v-'+id):document.querySelector(`[data-id="${id}"] button`)||document.querySelector(`[data-id="${id}"] h3`);
+  if(f)f.focus();
+}
+
+function card(l){
+  const open=l.ans==null&&!l.result,late=open&&l.stage>0;
+  const cls=l.result==='booked'?'done':l.result==='lost'?'lost':late?'late':l.ans!=null?'done':'';
+  let b='';
+  if(late)b+=`<p class="alarm">${l.stage>1?`Still no answer. ${OWNER} and ${BACKUP} both got a reminder.`:`Nobody has answered yet. ${OWNER} got a reminder.`}</p>`;
+  if(open&&l.due)b+=`<p class="next"><span data-next></span> <button type="button" class="link skip" data-act="skip">Skip ahead</button></p>`;
+  if(l.writing)b+=`<div class="reply"><label for="d-${l.id}">Message to ${esc(l.name)}</label><textarea id="d-${l.id}" rows="3" maxlength="400" data-draft>${esc(l.draft)}</textarea><div class="acts"><button class="main" data-act="send">Send message</button><button data-act="cancel">Cancel</button></div></div>`;
+  else if(l.pricing)b+=`<div class="money"><label for="v-${l.id}">Job value in dollars (optional)</label><input id="v-${l.id}" type="number" min="0" max="99999" inputmode="numeric" placeholder="350"></div><div class="acts"><button class="main" data-act="save">Save booked job</button><button data-act="cancel">Cancel</button></div>`;
+  else if(open)b+=`<div class="acts"><button class="main" data-act="call">I called them</button><button data-act="write">Write a message</button></div>`;
+  else if(!l.result)b+=`<div class="acts"><button class="main" data-act="book">Job booked</button><button data-act="lost">No job</button><button data-act="write">Write a message</button></div>`;
+  const big=l.result==='booked'?(l.value?usd(l.value):'Booked'):l.result==='lost'?'Closed':'';
+  return `<article class="lead ${cls}${l.fresh?' new':''}" data-id="${l.id}"><div class="lhead"><div><h3 tabindex="-1">${esc(l.name)}</h3><p>${esc(l.phone)}</p><p>${esc(l.kind)}, from ${esc(l.src)}</p></div>
+  <div class="wait"><b data-wait>${big}</b><span data-waitlabel>${l.result==='booked'&&l.value?'booked':''}</span></div></div>
+  ${l.note?`<p class="quote">“${esc(l.note)}”</p>`:''}${b}
+  <ul class="log">${l.log.map(([t,x])=>`<li><time>${stamp(t)}</time><span>${esc(x)}</span></li>`).join('')}</ul></article>`;
+}
+function week(){
+  const w=leads.filter(l=>l.t>now-7*DAY&&l.t<=now),ans=w.filter(l=>l.ans!=null).map(l=>l.ans).sort((a,b)=>a-b);
+  const k=ans.length>>1,med=ans.length?(ans.length%2?ans[k]:Math.round((ans[k-1]+ans[k])/2)):null;
+  const booked=w.filter(l=>l.result==='booked'),wait=w.filter(l=>l.ans==null&&!l.result).length;
+  const rows=['Google','Facebook ad','Website'].map(s=>[s,w.filter(l=>l.src===s).length,booked.filter(l=>l.src===s).length]);
+  $('week').innerHTML=`<h2>Weekly summary</h2><p>Last 7 days: sample data plus the requests you send here</p>
+  <div class="nums"><div><b>${w.length}</b><span>requests</span></div><div><b>${med==null?'None':dur(med)}</b><span>typical first answer, in working hours</span></div><div><b>${booked.length}</b><span>jobs booked</span></div><div><b>${usd(booked.reduce((a,l)=>a+l.value,0))}</b><span>booked work</span></div></div>
+  <table><thead><tr><th>Came from</th><th>Requests</th><th>Booked</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+  <p class="todo ${wait?'bad':'good'}">${wait?(wait===1?'1 customer is':wait+' customers are')+' still waiting for an answer':'Nobody is waiting for an answer'}</p>`;
+}
+function sms(){
+  const l=leads.find(x=>x.id===openId);if(!l)return;
+  $('sms').innerHTML=`<h3 tabindex="-1">${esc(l.name.split(' ')[0])}’s phone</h3><div class="thread">${l.msgs.map(([t,x])=>`<div class="msg">${esc(x)}<time>${stamp(t)}</time></div>`).join('')}</div>
+  <p>The first message goes out by itself, day or night.</p>
+  <button type="button" class="go toowner" data-go="owner" style="margin-top:14px">See what the owner gets</button>
+  <button type="button" class="link" id="again">Send another request</button>`;
+}
+function render(){
+  const a=document.activeElement,id=a&&a.id&&/^[dv]-/.test(a.id)?a.id:null,sel=id&&a.tagName==='TEXTAREA'?[a.selectionStart,a.selectionEnd]:null,val=id&&a.value;
+  const m=mine().reverse();
+  $('leads').innerHTML=m.length?m.map(card).join(''):`<div class="empty"><b>No new requests yet</b><p>Send one from the customer side. The card shows up here at once.</p></div>`;
+  m.forEach(l=>l.fresh=false);
+  if(id&&$(id)){$(id).value=val;$(id).focus();if(sel)$(id).setSelectionRange(...sel)}
+  week();sms();paint();
+}
+function paint(){                                  // cheap update, keeps focus and typed text
+  $('now').textContent=stamp(now);
+  const l=nextDue(),run=l&&isOpen(now),n=waiting().length;
+  $('pace').textContent=run?'Demo time: 1 second here is 1 minute':l?'Closed. The first reminder waits until 8:00 AM':n?'Both reminders are out. Answer the customer to finish':'Demo clock. It starts when a request comes in';
+  $('skip').disabled=!l;
+  $('skip').textContent=l&&!isOpen(now)?'Skip to 8:00 AM':'Nobody answers: skip ahead';
+  $('night').textContent=isOpen(now)?'Go to 9:40 PM':'Go to 2:10 PM';
+  $('badge').hidden=!n;$('badge').textContent=n;
+  mine().forEach(l=>{
+    const c=document.querySelector(`[data-id="${l.id}"]`);if(!c||l.result)return;
+    const w=c.querySelector('[data-wait]'),s=c.querySelector('[data-waitlabel]'),nx=c.querySelector('[data-next]');
+    if(l.ans!=null){w.textContent=dur(l.ans);s.textContent='to first answer'}
+    else{w.textContent=dur(now-l.t);s.textContent='waiting'}
+    if(nx)nx.textContent=(l.stage?`Next: ${BACKUP} gets a reminder too, at `:`If nobody answers, ${OWNER} gets a reminder at `)+hm(l.due)+'.';
+  });
+}
+function tab(t){$('cols').dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t))}
+
+$('chips').innerHTML=KINDS.map((k,i)=>`<label><input type="radio" name="kind" value="${k}"${i?'':' checked'}><span>${k}</span></label>`).join('');
+$('form').addEventListener('submit',submit);
+$('fill').onclick=()=>{$('name').value='Sarah Miller';$('phone').value='(555) 555-0142';$('note').value='The furnace stopped last night. We have a small baby at home.';clearErr()};
+$('skip').onclick=()=>{const l=nextDue();if(l){goTo(l.due);render()}};
+$('night').onclick=()=>{const m=isOpen(now)?21*60+40:14*60+10;let t=Math.floor(now/DAY)*DAY+m;if(t<=now)t+=DAY;goTo(t);render()};
+$('reset').onclick=reset;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('sms').addEventListener('click',e=>{
+  if(e.target.dataset.go){tab('owner');$('cols').scrollIntoView({block:'start'});scrollBy(0,-70)}
+  if(e.target.id==='again'){$('form').reset();document.querySelector('#chips input').checked=true;$('form').hidden=false;$('sms').hidden=true;openId=null;$('name').focus()}
+});
+$('leads').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.closest('.lead').dataset.id,b.dataset.act)});
+$('leads').addEventListener('input',e=>{if('draft' in e.target.dataset)leads.find(l=>l.id===e.target.closest('.lead').dataset.id).draft=e.target.value});
+reset();setInterval(tick,1000);
+</script>
+</body>
+</html>
