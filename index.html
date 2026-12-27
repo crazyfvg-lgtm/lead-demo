@@ -113,6 +113,10 @@ th+th,td+td{text-align:right;font-variant-numeric:tabular-nums}
 .foot ul{margin:0;padding-left:20px;max-width:70ch}
 .foot li{margin:5px 0}
 .foot p{margin-top:14px;color:var(--soft);max-width:70ch}
+.watch{margin-top:16px;background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:50px;padding:10px 20px;font-weight:700}
+.watch:hover{background:#0d3a73}
+.cap{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:9;box-shadow:0 6px 24px #13222d55;font-weight:600}
+.cap button{flex:none;background:#2a3e4c;border:0;color:#fff;border-radius:7px;min-height:44px;padding:8px 14px;font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:no-preference){.new{animation:in .35s ease-out}@keyframes in{from{transform:translateY(-14px);opacity:0}}}
 @media (max-width:860px){
@@ -134,6 +138,7 @@ th+th,td+td{text-align:right;font-variant-numeric:tabular-nums}
   <span class="tag">Demo. The company and its data are made up</span>
   <h1>No lead gets lost</h1>
   <p>Send a request the way a customer would. Then see what the owner gets, and what happens when nobody answers. Nothing leaves this page.</p>
+  <button type="button" class="watch" id="play">Show me an example (25 seconds)</button>
 </header>
 
 <main class="wrap">
@@ -188,6 +193,7 @@ th+th,td+td{text-align:right;font-variant-numeric:tabular-nums}
   </ul>
   <p>This page is a simulation that runs in your browser. It does not send or save what you type. Built by Viktor.</p>
 </div></footer>
+<div class="cap" id="cap" hidden><span id="captext" aria-live="polite"></span><button type="button" id="stop">Stop</button></div>
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script>
@@ -358,6 +364,24 @@ $('sms').addEventListener('click',e=>{
 });
 $('leads').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.closest('.lead').dataset.id,b.dataset.act)});
 $('leads').addEventListener('input',e=>{if('draft' in e.target.dataset)leads.find(l=>l.id===e.target.closest('.lead').dataset.id).draft=e.target.value});
+// guided example: plays the whole story, any click outside the caption hands control back
+let show=null;
+const see=el=>{if(el){const y=el.getBoundingClientRect().top+scrollY-80;scrollTo(0,Math.max(0,y))}};
+const theCard=()=>document.querySelector(`[data-id="${openId}"]`);
+const STORY=[
+  ['Sarah has no heat. She fills in your form.',()=>{reset();$('fill').click();see($('form'))}],
+  ['She gets a reply right away.',()=>{$('form').requestSubmit();see($('sms'))}],
+  [`${OWNER}, the owner, gets a card.`,()=>{tab('owner');see(theCard())}],
+  [`15 minutes, nobody answers. ${OWNER} gets a reminder.`,()=>{act(openId,'skip');see(theCard())}],
+  [`Still nothing. Now ${BACKUP} gets one too.`,()=>{act(openId,'skip');see(theCard())}],
+  [`${OWNER} calls Sarah and books the job.`,()=>{act(openId,'call');act(openId,'book');$('v-'+openId).value=350;act(openId,'save');see(theCard())}],
+  ['The job is in your weekly summary.',()=>see($('week'))],
+  ['That is all. Now try it yourself.',()=>{$('stop').textContent='Try it'}]];
+function step(i){STORY[i][1]();$('captext').textContent=STORY[i][0];show=i+1<STORY.length?setTimeout(step,3600,i+1):0}
+function stop(){clearTimeout(show);show=null;$('cap').hidden=true}
+$('play').onclick=()=>{clearTimeout(show);$('stop').textContent='Stop';$('cap').hidden=false;step(0)};
+$('stop').onclick=()=>{const end=show===0;stop();if(end){reset();see($('customer'))}};
+document.addEventListener('pointerdown',e=>{if(show!==null&&!e.target.closest('#cap,#play'))stop()});
 reset();setInterval(tick,1000);
 </script>
 </body>
